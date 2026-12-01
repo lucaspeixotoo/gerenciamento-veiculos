@@ -1,0 +1,11 @@
+require('dotenv').config();
+const express = require('express');
+const routes = require('./routes');
+const errors = require('./middlewares/errors');
+const app = express();
+app.disable('x-powered-by');
+app.use(express.json({ limit: '100kb' }));
+app.use(routes);
+app.use((_req, res) => res.status(404).json({ erro: 'Endpoint não encontrado.' }));
+app.use(errors);
+module.exports = app;

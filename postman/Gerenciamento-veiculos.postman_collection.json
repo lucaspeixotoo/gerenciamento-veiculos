@@ -1,0 +1,651 @@
+{
+  "info": {
+    "name": "Gerenciamento de veículos - API REST",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Verificar API",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Cadastrar usuário",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/usuarios",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"demo\",\n  \"senha\": \"Demo123456!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", function () { pm.expect(pm.response.code).to.be.oneOf([201, 409]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Login e salvar token",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario\": \"demo\",\n  \"senha\": \"Demo123456!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", function () { pm.response.to.have.status(200); });",
+              "pm.collectionVariables.set(\"token\", pm.response.json().token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Testar rota sem token",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/proprietarios",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Listar tipos",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/tipos-veiculo",
+        "header": [],
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Cadastrar proprietário",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/proprietarios",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cpf\": \"12345678900\",\n  \"nome\": \"Proprietário de exemplo\",\n  \"fone\": \"47999999999\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", function () { pm.response.to.have.status(201); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Listar proprietários",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/proprietarios",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - Buscar proprietário",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/proprietarios/12345678900",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - Atualizar proprietário",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/proprietarios/12345678900",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Proprietário atualizado\",\n  \"fone\": \"47988888888\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - Cadastrar popular",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/veiculos",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"placa_veiculo\": \"ABC1D23\",\n  \"modelo_veiculo\": \"Veículo de exemplo\",\n  \"preco_veiculo\": \"49999.99\",\n  \"cpf_proprietario\": \"12345678900\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"Classificação\", () => pm.expect(pm.response.json().tipoVeiculo.tipo).to.eql(\"popular\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 - Cadastrar luxo",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/veiculos",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"placa_veiculo\": \"DEF2E34\",\n  \"modelo_veiculo\": \"Veículo de exemplo\",\n  \"preco_veiculo\": \"50000.00\",\n  \"cpf_proprietario\": \"12345678900\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"Classificação\", () => pm.expect(pm.response.json().tipoVeiculo.tipo).to.eql(\"luxo\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 - Cadastrar super luxo",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/veiculos",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"placa_veiculo\": \"GHI3F45\",\n  \"modelo_veiculo\": \"Veículo de exemplo\",\n  \"preco_veiculo\": \"100000.00\",\n  \"cpf_proprietario\": \"12345678900\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"Classificação\", () => pm.expect(pm.response.json().tipoVeiculo.tipo).to.eql(\"super luxo\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 - Listar veículos",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/veiculos",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 - Buscar veículo",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/veiculos/ABC1D23",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 - Filtrar proprietário",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/veiculos?cpf=12345678900",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"CPF correto\", () => pm.expect(pm.response.json().every(v => v.cpf_proprietario === \"12345678900\")).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 - Filtrar tipo",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/veiculos?tipo=luxo",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Tipo correto\", () => pm.expect(pm.response.json().every(v => v.tipoVeiculo.tipo === \"luxo\")).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 - Atualizar preço e reclassificar",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/veiculos/ABC1D23",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"modelo_veiculo\": \"Veículo atualizado\",\n  \"preco_veiculo\": \"100000.00\",\n  \"cpf_proprietario\": \"12345678900\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Reclassificação\", () => pm.expect(pm.response.json().tipoVeiculo.tipo).to.eql(\"super luxo\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 - Combinar filtros",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/veiculos?cpf=12345678900&tipo=super%20luxo",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 - Impedir exclusão de proprietário com veículos",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/proprietarios/12345678900",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", function () { pm.response.to.have.status(409); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 - Rejeitar preço negativo",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/veiculos",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"placa_veiculo\": \"JKL4G56\",\n  \"modelo_veiculo\": \"Inválido\",\n  \"preco_veiculo\": -1,\n  \"cpf_proprietario\": \"12345678900\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", function () { pm.response.to.have.status(400); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 - Excluir veículo ABC1D23",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/veiculos/ABC1D23",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 - Excluir veículo DEF2E34",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/veiculos/DEF2E34",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 - Excluir veículo GHI3F45",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/veiculos/GHI3F45",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "24 - Excluir proprietário",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/proprietarios/12345678900",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", function () { pm.response.to.have.status(204); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "25 - Confirmar exclusão",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/proprietarios/12345678900",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status esperado\", function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

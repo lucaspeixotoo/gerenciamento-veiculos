@@ -1,0 +1,25 @@
+const router = require('express').Router();
+const proprietario = require('../controllers/proprietarioController');
+const veiculo = require('../controllers/veiculoController');
+const auth = require('../controllers/authController');
+const autenticar = require('../middlewares/auth');
+const run = require('../utils/asyncHandler');
+const { TipoVeiculo } = require('../models');
+
+router.get('/', (_req, res) => res.json({ mensagem: 'API de gerenciamento de veículos', status: 'online' }));
+router.post('/usuarios', run(auth.cadastrar));
+router.post('/login', run(auth.login));
+router.use('/proprietarios', autenticar);
+router.post('/proprietarios', run(proprietario.criar));
+router.get('/proprietarios', run(proprietario.listar));
+router.get('/proprietarios/:cpf', run(proprietario.obter));
+router.put('/proprietarios/:cpf', run(proprietario.atualizar));
+router.delete('/proprietarios/:cpf', run(proprietario.excluir));
+router.use('/veiculos', autenticar);
+router.post('/veiculos', run(veiculo.criar));
+router.get('/veiculos', run(veiculo.listar));
+router.get('/veiculos/:placa', run(veiculo.obter));
+router.put('/veiculos/:placa', run(veiculo.atualizar));
+router.delete('/veiculos/:placa', run(veiculo.excluir));
+router.get('/tipos-veiculo', run(async (_req, res) => res.json(await TipoVeiculo.findAll({ order: [['id_tipo', 'ASC']] }))));
+module.exports = router;
