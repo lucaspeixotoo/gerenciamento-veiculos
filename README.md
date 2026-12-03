@@ -150,3 +150,80 @@ Os 21 testes usam o executor nativo do Node e verificam os limites de classifica
 Aplicação didática local, sem interface gráfica. Senhas são armazenadas com hash bcrypt; JWT expira em 1 hora por padrão. Qualquer usuário autenticado pode acessar todos os registros, pois não há perfis ou autorização por proprietário no enunciado. Cadastro aberto, ausência de limitação de requisições e uso de `sync()` em vez de migrations são simplificações acadêmicas; para produção, implemente controle de acesso, HTTPS, rate limiting e migrations. Não versione o arquivo `.env` nem utilize dados pessoais reais nos testes.
 
 Documentação do ORM: https://sequelize.org/docs/v6/other-topics/dialect-specific-things/
+
+## Funcionalidades de Banco de Dados
+
+Como complemento ao trabalho de Server Side, foram implementadas
+consultas SQL complexas, views, triggers e stored procedures no
+MariaDB, integradas à API REST por meio do Sequelize.
+
+### Consultas complexas
+
+| Método | Endpoint | Descrição |
+|---|---|---|
+| GET | /relatorios/patrimonio | Patrimônio por proprietário e categoria |
+| GET | /relatorios/multiplos-veiculos | Proprietários com mais de um veículo |
+| GET | /relatorios/estatisticas | Estatísticas financeiras por categoria |
+
+### Views
+
+| Método | Endpoint | Descrição |
+|---|---|---|
+| GET | /relatorios/inventario | Inventário detalhado de veículos |
+| GET | /relatorios/sem-veiculos | Proprietários sem veículos cadastrados |
+
+### Triggers
+
+| Método | Endpoint | Descrição |
+|---|---|---|
+| POST | /relatorios/trigger-insert | Classificação automática no cadastro |
+| PUT | /relatorios/trigger-update/:placa_veiculo | Reclassificação automática após alteração de preço |
+
+Os triggers são executados automaticamente pelo MariaDB antes
+das operações de inserção e atualização de veículos.
+
+Os endpoints específicos de triggers foram desenvolvidos para
+demonstrar a execução das regras diretamente no banco de dados,
+sem utilizar a classificação realizada pela camada de serviços.
+
+### Stored Procedures
+
+| Método | Endpoint | Descrição |
+|---|---|---|
+| PUT | /relatorios/transferir-veiculo/:placa_veiculo | Transferência de veículo entre proprietários |
+| GET | /relatorios/frota | Relatório de frota por faixa de preço |
+
+Exemplo de consulta por faixa de preço:
+
+GET /relatorios/frota?preco_minimo=50000&preco_maximo=100000
+
+### Scripts SQL
+
+Os scripts estão disponíveis no diretório `database/`:
+
+- `dados_teste.sql`: dados utilizados para os testes.
+- `consultas.sql`: três consultas SQL complexas.
+- `views.sql`: criação das duas views.
+- `triggers.sql`: criação dos dois triggers.
+- `procedures.sql`: criação das duas stored procedures.
+
+### Instalação dos recursos de Banco de Dados
+
+Após a inicialização das tabelas e categorias, execute os
+scripts SQL no MariaDB na seguinte ordem:
+
+1. dados_teste.sql (somente se os dados ainda não existirem).
+2. consultas.sql.
+3. views.sql.
+4. triggers.sql.
+5. procedures.sql.
+
+### Segurança e testes
+
+Todos os novos endpoints são protegidos por autenticação JWT.
+
+As nove funcionalidades foram testadas diretamente no MariaDB
+e por meio de requisições HTTP no Thunder Client.
+
+A integração utiliza o método `sequelize.query()`, com
+parâmetros nas operações que recebem dados externos.
