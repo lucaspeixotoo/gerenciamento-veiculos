@@ -31,7 +31,6 @@ router.use('/relatorios', autenticar);
 router.get('/relatorios/patrimonio', run(relatorio.patrimonio));
 router.get('/relatorios/multiplos-veiculos', run(relatorio.multiplosVeiculos));
 router.get('/relatorios/estatisticas', run(relatorio.estatisticas));
-
 // views
 router.get('/relatorios/inventario', run(relatorio.inventario));
 router.get('/relatorios/sem-veiculos', run(relatorio.semVeiculos));
